@@ -1,0 +1,15 @@
+{
+  "extraKnownMarketplaces": {
+    "team-kit": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/alvesrafa/luby-team-kit.git"
+      },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "team-kit@team-kit": true,
+    "mattpocock-skills@claude-plugins-official": true
+  }
+}

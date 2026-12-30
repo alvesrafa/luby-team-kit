@@ -1,0 +1,97 @@
+#!/bin/sh
+set -eu
+
+fail() {
+  printf 'team-kit-log: %s\n' "$1" >&2
+  exit 1
+}
+
+[ $# -ge 2 ] || fail 'uso: team-kit-log registrar <dir> <id> <situacao> <titulo> <texto> | team-kit-log ler <dir> [AAAA-MM-DD]'
+
+action=$1
+dir=$2
+shift 2
+
+case $dir in
+  '~') dir=$HOME ;;
+  '~/'*) dir=$HOME/${dir#'~/'} ;;
+  /* | [A-Za-z]:[/\\]*) ;;
+  *) fail 'diretorio nao configurado ou nao absoluto' ;;
+esac
+
+today=$(date +%Y-%m-%d)
+
+case $action in
+  ler)
+    day=${1:-$today}
+    case $day in
+      [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;;
+      *) fail 'data deve ser AAAA-MM-DD' ;;
+    esac
+    if [ -f "$dir/$day.md" ]; then
+      cat "$dir/$day.md"
+    else
+      printf 'Nenhum registro em %s.\n' "$day"
+    fi
+    exit 0
+    ;;
+  registrar) ;;
+  *) fail "acao desconhecida: $action" ;;
+esac
+
+[ $# -eq 4 ] || fail 'registrar precisa de id, situacao, titulo e texto'
+
+id=$1
+state=$2
+title=$(printf '%s' "$3" | tr '\r\n' '  ')
+text=$4
+
+case $id in '' | *[!A-Za-z0-9._-]*) fail 'id so aceita letras sem acento, numeros, ponto, hifen e sublinhado' ;; esac
+case $state in 'em andamento' | finalizada) ;; *) fail 'situacao deve ser "em andamento" ou "finalizada"' ;; esac
+[ -n "$title" ] && [ -n "$text" ] || fail 'titulo e texto sao obrigatorios'
+case $title$text in *'<!--'* | *'-->'*) fail 'titulo e texto nao podem ter comentario HTML' ;; esac
+
+project=$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)")
+mkdir -p "$dir"
+file=$dir/$today.md
+lock=$dir/.team-kit.lock
+
+tries=0
+until mkdir "$lock" 2>/dev/null; do
+  tries=$((tries + 1))
+  [ "$tries" -lt 10 ] || fail "arquivo em uso; se nenhuma sessao estiver gravando, apague $lock"
+  sleep 1
+done
+
+temp=$dir/.team-kit.$$
+trap 'rm -f "$temp"; rmdir "$lock" 2>/dev/null || true' EXIT
+trap 'exit 1' HUP INT TERM
+
+[ -f "$file" ] || printf '# Lançamentos %s\n' "$today" > "$file"
+
+START="<!-- team-kit:$project/$id -->"
+ENTRY="$START
+## $title
+
+Projeto: $project
+Situação: $state
+
+$text
+<!-- /team-kit -->"
+export START ENTRY
+
+awk '
+  { line = $0; sub(/\r$/, "", line) }
+  !skip && line == ENVIRON["START"] {
+    if (!done) print ENVIRON["ENTRY"]
+    done = 1
+    skip = 1
+    next
+  }
+  skip { if (line == "<!-- /team-kit -->") skip = 0; next }
+  { print }
+  END { if (!done) { print ""; print ENVIRON["ENTRY"] } }
+' "$file" > "$temp"
+mv "$temp" "$file"
+
+printf 'Registrado em %s\n' "$file"

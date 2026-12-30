@@ -1,0 +1,19 @@
+{
+  "name": "team-kit",
+  "version": "0.4.1",
+  "description": "Fluxo do time: tarefa com ou sem card, plano aprovado, implementacao, review, PR e texto para o timesheet",
+  "author": {
+    "name": "Time de desenvolvimento"
+  },
+  "dependencies": [
+    "mattpocock-skills@claude-plugins-official"
+  ],
+  "userConfig": {
+    "timesheet_dir": {
+      "type": "directory",
+      "title": "Diretório dos lançamentos diários",
+      "description": "Pasta onde o kit grava um arquivo por dia com o que foi feito. Use um caminho absoluto, fora dos projetos.",
+      "required": true
+    }
+  }
+}

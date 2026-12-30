@@ -1,0 +1,17 @@
+{
+  "name": "team-kit",
+  "description": "Marketplace interno do time",
+  "owner": {
+    "name": "Time de desenvolvimento"
+  },
+  "plugins": [
+    {
+      "name": "team-kit",
+      "source": "./plugins/team-kit",
+      "description": "Fluxo do time: tarefa com ou sem card, plano aprovado, implementacao, review, PR e texto para o timesheet"
+    }
+  ],
+  "allowCrossMarketplaceDependenciesOn": [
+    "claude-plugins-official"
+  ]
+}
