@@ -1,6 +1,6 @@
 {
   "name": "team-kit",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Fluxo do time: tarefa com ou sem card, plano aprovado, implementacao, review, PR e texto para o timesheet",
   "author": {
     "name": "Time de desenvolvimento"

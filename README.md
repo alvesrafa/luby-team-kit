@@ -22,6 +22,7 @@ Para trocar a pasta: `/plugin configure team-kit@team-kit`.
 | `/team-kit:task ABC-123` | Começa ou retoma um card |
 | `/team-kit:task` | Retoma a tarefa da branch atual ou lista as abertas |
 | `/team-kit:task vincular ABC-123` | Vincula um card em qualquer etapa |
+| `/team-kit:chat assunto ou problema` | Ajuda a pensar, investigar e testar, sem PR/MR |
 | `/team-kit:timesheet` | Registra e mostra o que foi feito hoje na tarefa atual |
 | `/team-kit:timesheet dia` | Mostra todos os lançamentos de hoje |
 | `/team-kit:timesheet dia 2026-12-30` | Mostra os lançamentos de uma data |
@@ -31,6 +32,18 @@ Fluxo: tarefa → dúvidas → plano → **aprovação** → implementação →
 Ao aprovar, escolha entre ir até o fim ou confirmar a cada etapa. Nos dois modos, o agente para se faltar uma regra de negócio, se o escopo mudar ou se houver risco para dados ou produção.
 
 O kit instrui o agente a nunca fazer merge, deploy nem lançamento no timesheet. É instrução, não bloqueio: proteja a branch principal no Git.
+
+## Chat
+
+Use `/team-kit:chat` para mapear um fluxo, entender um problema relatado ou decidir como testar algo. O agente lê código, roda comandos e consulta o banco, mas não edita o projeto nem faz commit, PR/MR ou deploy. Fora de produção, ele pede confirmação antes de gravar dados.
+
+Se valer guardar, o resultado vai para uma nota em `.docs/notes/`, ignorada pelo Git quando a pasta é criada pelo kit. Se virar código, a nota serve de ponto de partida para `/team-kit:task`.
+
+## Banco de produção
+
+Vale para `task` e `chat`, em qualquer modo. O agente mostra cada consulta e espera o "ok" antes de ler. Ele nunca grava: entrega o script para o dev revisar e rodar. Na dúvida sobre o ambiente, trata como produção.
+
+Isso é instrução, não bloqueio: use um usuário de banco somente leitura.
 
 ## O que o projeto pode definir
 
@@ -50,7 +63,7 @@ Um plano local não vai para outra máquina, clone ou worktree, e `git clean -fd
 
 ## Lançamentos diários
 
-Ao fim de cada etapa e de cada tarefa, o kit grava o que foi feito em `<pasta>/AAAA-MM-DD.md`, que junta as tarefas de todos os projetos. Cada tarefa tem uma entrada por dia, atualizada a cada registro, só com o trabalho daquele dia. Anotações fora das entradas são preservadas.
+Ao fim de cada etapa, de cada tarefa e de cada investigação da `chat`, o kit grava o que foi feito em `<pasta>/AAAA-MM-DD.md`, que junta as tarefas de todos os projetos. Cada tarefa tem uma entrada por dia, atualizada a cada registro, só com o trabalho daquele dia. Perguntas rápidas na `chat` não geram lançamento. Anotações fora das entradas são preservadas.
 
 O kit não registra horas nem lança no sistema de timesheet.
 

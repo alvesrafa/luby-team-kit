@@ -9,9 +9,9 @@ allowed-tools: Bash(team-kit-log *)
 
 Pedido: $ARGUMENTS
 
-O kit define o processo; o projeto define os detalhes. Quando a documentação do projeto disser como fazer algo, ela vale mais que o padrão daqui. Ela não dispensa a aprovação do plano, os testes, o review nem as confirmações do Jira.
+O kit define o processo; o projeto define os detalhes. Quando a documentação do projeto disser como fazer algo, ela vale mais que o padrão daqui. Ela não dispensa a aprovação do plano, os testes, o review, as confirmações do Jira nem as regras de "Banco de produção".
 
-Existe uma aprovação obrigatória: a do plano. Antes dela, entenda o problema. Depois dela, execute sem pedir permissão a cada passo, exceto nos casos de "Quando parar".
+Existe uma aprovação obrigatória: a do plano. Antes dela, entenda o problema. Depois dela, execute sem pedir permissão a cada passo, exceto nos casos de "Banco de produção" e "Quando parar".
 
 Pergunte só quando não encontrar a resposta ou quando errar tiver custo. Em cada pergunta, inclua a resposta que você recomenda. Converse em português, de forma curta.
 
@@ -193,13 +193,23 @@ No modo 2, confirme antes. Execute só os itens aprovados em "Ações externas":
 
 Se algum item falhar, diga qual foi, deixe-o desmarcado, mantenha o status `aprovado` e siga com os outros. Nunca faça merge nem deploy.
 
+## Banco de produção
+
+Vale sempre, em qualquer etapa ou modo. Nenhuma aprovação anterior nem doc do projeto dispensa estas regras.
+
+- Antes de conectar, confirme host e banco pela configuração em uso, sem exibir senhas. Se não der para ter certeza de que não é produção, trate como produção.
+- Prefira local, homologação ou uma réplica. Use produção só quando a resposta não estiver em outro lugar.
+- **Leitura**: mostre o ambiente e as consultas exatas e espere o "ok", que vale só para elas. Use usuário ou transação somente leitura, colunas escolhidas, filtro, limite de linhas e timeout. Avise se puder pesar ou travar tabela. Não traga dados pessoais sem necessidade.
+- **Escrita**: nunca execute, nem com "ok". Isso inclui `INSERT`, `UPDATE`, `DELETE`, DDL, migration, seed, procedure que grava e comando ou job da aplicação que altere dados. Entregue ao dev o script para revisar e rodar, com um `SELECT` que mostre as linhas afetadas, transação, conferência da quantidade e forma de desfazer.
+- Testes automatizados nunca rodam apontando para produção.
+
 ## Quando parar
 
 Pare e pergunte, em qualquer modo, quando:
 
 - faltar uma regra de negócio que o plano e os docs não cobrem;
 - a solução precisar mudar uma decisão ou o escopo aprovado;
-- for preciso apagar dados, rodar migration destrutiva, mexer em produção ou em credenciais;
+- for preciso apagar dados, rodar migration destrutiva, acessar produção ou mexer em credenciais;
 - o mesmo teste continuar falhando depois de duas tentativas de correção;
 - a tarefa for maior do que a classificação indicava.
 
